@@ -1,148 +1,48 @@
 import { useMemo, useState } from "react";
-import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Check,
-  CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Circle, CircleHelp, Command,
-  CreditCard, Flame, Focus, Goal, House, Inbox, LayoutGrid, Lightbulb, ListTodo,
-  MoreHorizontal, Moon, Plus, Search, Settings2, Sparkles, Sun, Target, Wallet,
-  X, Zap
-} from "lucide-react";
-
-type Task = { id: number; title: string; time: string; tag: string; done: boolean; priority?: boolean };
-type Section = "Today" | "Tasks" | "Money" | "Routines" | "Goals" | "Vault" | "Insights";
-
-const initialTasks: Task[] = [
-  { id: 1, title: "Review this week's priorities", time: "09:00", tag: "Personal", done: true },
-  { id: 2, title: "Finish the product roadmap", time: "10:30", tag: "Work", done: false, priority: true },
-  { id: 3, title: "Move money into savings", time: "13:00", tag: "Finance", done: false },
-  { id: 4, title: "Read for 20 minutes", time: "20:30", tag: "Growth", done: false },
-];
-
-const navItems: { label: Section; icon: typeof House }[] = [
-  { label: "Today", icon: House }, { label: "Tasks", icon: ListTodo },
-  { label: "Money", icon: Wallet }, { label: "Routines", icon: Flame },
-  { label: "Goals", icon: Target }, { label: "Vault", icon: BookOpen },
-  { label: "Insights", icon: Activity },
-];
-
-function App() {
-  const [active, setActive] = useState<Section>("Today");
-  const [tasks, setTasks] = useState(initialTasks);
-  const [quickOpen, setQuickOpen] = useState(false);
-  const [quickText, setQuickText] = useState("");
-  const [quickType, setQuickType] = useState("Task");
-  const [dark, setDark] = useState(true);
-  const [showAll, setShowAll] = useState(false);
-  const [notice, setNotice] = useState("");
-
-  const completed = tasks.filter(t => t.done).length;
-  const progress = Math.round((completed / Math.max(tasks.length, 1)) * 100);
-  const dateLabel = useMemo(() => new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date()), []);
-
-  const toggleTask = (id: number) => setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
-  const addQuick = () => {
-    if (!quickText.trim()) return;
-    if (quickType === "Task") setTasks(prev => [...prev, { id: Date.now(), title: quickText.trim(), time: "Anytime", tag: "Personal", done: false }]);
-    setNotice(quickType === "Task" ? "Task added to your day." : `${quickType} captured. Connect your account to save it permanently.`);
-    setQuickText(""); setQuickOpen(false); window.setTimeout(() => setNotice(""), 3200);
-  };
-
-  return (
-    <div className={dark ? "app dark" : "app light"}>
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-mark"><span>d</span></div><span className="brand-name">daymark<span className="brand-dot">.</span></span></div>
-        <div className="workspace"><div className="avatar">Y</div><div className="workspace-copy"><strong>Your space</strong><span>Personal workspace</span></div><ChevronDown size={15}/></div>
-        <div className="nav-label">WORKSPACE</div>
-        <nav>{navItems.map(({ label, icon: Icon }) => <button key={label} className={`nav-item ${active === label ? "selected" : ""}`} onClick={() => setActive(label)}><Icon size={18}/><span>{label}</span>{label === "Tasks" && <small>{tasks.filter(t => !t.done).length}</small>}</button>)}</nav>
-        <div className="sidebar-bottom">
-          <div className="upgrade-card"><div className="upgrade-icon"><Sparkles size={16}/></div><strong>Make room for more.</strong><p>Unlock deeper insights as your life grows.</p><button onClick={() => setNotice("Pro plans will be available at launch.")}>Explore Daymark Pro <ArrowUpRight size={14}/></button></div>
-          <button className="nav-item"><Settings2 size={18}/><span>Settings</span></button>
-          <div className="profile-row"><div className="profile-avatar">Y</div><div className="profile-copy"><strong>Your profile</strong><span>Free plan</span></div><MoreHorizontal size={18}/></div>
-        </div>
-      </aside>
-
-      <main className="main">
-        <header className="topbar">
-          <div className="crumb"><span>Workspace</span><ChevronRight size={14}/><strong>{active}</strong></div>
-          <div className="top-actions"><button className="icon-button search-button" onClick={() => setNotice("Search is coming in the next build.")}><Search size={17}/><span>Search</span><kbd>⌘ K</kbd></button><button className="icon-button" aria-label="Notifications" onClick={() => setNotice("You're all caught up.")}><Bell size={17}/></button><button className="icon-button" aria-label="Toggle theme" onClick={() => setDark(!dark)}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button><div className="top-avatar">Y</div></div>
-        </header>
-
-        <div className="content">
-          {active === "Today" ? <>
-            <section className="welcome-row">
-              <div><div className="eyebrow"><span className="live-dot"/> YOUR PERSONAL SPACE <span className="eyebrow-separator">/</span> {dateLabel.toUpperCase()}</div><h1>A little more <em>intentional.</em></h1><p className="subtitle">A clear view of what matters, and room to make it happen.</p></div>
-              <button className="date-button"><CalendarDays size={16}/>{dateLabel}<ChevronDown size={14}/></button>
-            </section>
-
-            <section className="focus-banner">
-              <div className="focus-orb"><Focus size={22}/></div>
-              <div className="focus-copy"><span className="focus-kicker">A MOMENT TO FOCUS</span><strong>Make progress, not pressure.</strong><p>Choose one meaningful thing. Give it your attention.</p></div>
-              <button className="focus-action" onClick={() => setActive("Tasks")}>Find your focus <ArrowUpRight size={15}/></button>
-              <div className="focus-decoration">✳</div>
-            </section>
-
-            <section className="stats-grid">
-              <article className="stat-card"><div className="stat-head"><span>Daily progress</span><span className="stat-icon green"><CheckCheck size={16}/></span></div><div className="stat-value">{completed}<small> / {tasks.length}</small></div><div className="stat-foot"><div className="progress-track"><div className="progress-fill" style={{width: `${progress}%`}}/></div><span>{progress}%</span></div></article>
-              <article className="stat-card"><div className="stat-head"><span>Habit rhythm</span><span className="stat-icon amber"><Flame size={16}/></span></div><div className="stat-value">3<small> / 5</small></div><div className="stat-note"><span className="trend-up"><ArrowUpRight size={13}/> 2 days</span> current streak</div></article>
-              <article className="stat-card"><div className="stat-head"><span>Monthly spending</span><span className="stat-icon blue"><Wallet size={16}/></span></div><div className="stat-value"><small className="currency">MVR</small> 2,840</div><div className="stat-note">Of MVR 5,000 monthly budget</div></article>
-              <article className="stat-card"><div className="stat-head"><span>Goal momentum</span><span className="stat-icon violet"><Target size={16}/></span></div><div className="stat-value">68<small>%</small></div><div className="stat-note"><span className="trend-up"><ArrowUpRight size={13}/> 8%</span> this month</div></article>
-            </section>
-
-            <section className="dashboard-grid">
-              <article className="panel activity-panel">
-                <div className="panel-heading"><div><div className="section-kicker">YOUR WEEK, IN VIEW</div><h2>Activity rhythm</h2></div><span className="activity-period">LAST 7 DAYS</span></div>
-                <div className="activity-summary"><strong>Steady progress</strong><span><b>+12%</b> from last week</span></div>
-                <div className="activity-chart">
-                  <div className="chart-y-labels"><span>12</span><span>8</span><span>4</span><span>0</span></div>
-                  <svg viewBox="0 0 520 132" preserveAspectRatio="none" role="img" aria-label="Illustrative weekly activity trend">
-                    <defs><linearGradient id="activityFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#a9c995" stopOpacity=".25"/><stop offset="100%" stopColor="#a9c995" stopOpacity="0"/></linearGradient></defs>
-                    <path className="chart-area" d="M0 101 C25 95 40 80 74 84 S120 102 148 72 S194 62 222 75 S266 40 296 48 S340 66 370 39 S420 45 444 25 S492 34 520 10 L520 132 L0 132 Z"/>
-                    <path className="chart-line" d="M0 101 C25 95 40 80 74 84 S120 102 148 72 S194 62 222 75 S266 40 296 48 S340 66 370 39 S420 45 444 25 S492 34 520 10"/>
-                    <circle className="chart-point" cx="444" cy="25" r="4"/>
-                  </svg>
-                </div>
-                <div className="chart-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
-                <p className="chart-footnote">A gentle pattern, not a perfect streak. Sample activity preview.</p>
-              </article>
-              <article className="panel tasks-panel">
-                <div className="panel-heading"><div><div className="section-kicker">STAY ON TRACK</div><h2>Today's priorities</h2></div><button className="text-link" onClick={() => setActive("Tasks")}>View all <ArrowUpRight size={14}/></button></div>
-                <div className="task-list">{tasks.slice(0, showAll ? undefined : 4).map(task => <div className={`task-row ${task.done ? "is-done" : ""}`} key={task.id}><button className={`task-check ${task.done ? "checked" : ""}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? "Mark incomplete" : "Complete task"}>{task.done && <Check size={13}/>}</button><div className="task-main"><strong>{task.title}</strong><span>{task.tag}</span></div><div className="task-time">{task.time}</div>{task.priority && <span className="priority-dot" title="Priority"/>}<button className="task-more" onClick={() => setNotice("Task options will be available soon.")}><MoreHorizontal size={17}/></button></div>)}</div>
-                <button className="add-task" onClick={() => { setQuickType("Task"); setQuickOpen(true); }}><Plus size={16}/> Add a task</button>
-              </article>
-
-              <article className="panel routine-panel">
-                <div className="panel-heading"><div><div className="section-kicker">SMALL STEPS, OFTEN</div><h2>Your routines</h2></div><button className="more-button" onClick={() => setActive("Routines")}><MoreHorizontal size={18}/></button></div>
-                <div className="routine-summary"><div className="ring-wrap"><svg viewBox="0 0 100 100"><circle className="ring-bg" cx="50" cy="50" r="42"/><circle className="ring-progress" cx="50" cy="50" r="42" strokeDasharray="264" strokeDashoffset="105"/></svg><div className="ring-label"><strong>3</strong><span>of 5</span></div></div><div><strong className="routine-title">You're showing up.</strong><p>Three small promises<br/>kept today.</p></div></div>
-                <div className="routine-items"><div><span className="routine-check done"><Check size={12}/></span><span>Morning pages</span><small>07:30</small></div><div><span className="routine-check done"><Check size={12}/></span><span>Move your body</span><small>08:00</small></div><div><span className="routine-check done"><Check size={12}/></span><span>Plan the day</span><small>09:00</small></div><div><span className="routine-check"/><span>Read something</span><small>20:30</small></div></div>
-              </article>
-
-              <article className="panel money-panel">
-                <div className="panel-heading"><div><div className="section-kicker">AWARENESS OVER RESTRICTION</div><h2>Money snapshot</h2></div><button className="text-link" onClick={() => setActive("Money")}>Details <ArrowUpRight size={14}/></button></div>
-                <div className="money-total"><span>Spent this month</span><strong>MVR 2,840<span>.00</span></strong></div><div className="budget-track"><div style={{width:"56.8%"}}/></div><div className="budget-labels"><span>MVR 0</span><span>MVR 5,000 budget</span></div>
-                <div className="money-breakdown"><div><i className="dot-food"/>Food & dining<strong>MVR 1,120</strong></div><div><i className="dot-living"/>Living<strong>MVR 980</strong></div><div><i className="dot-other"/>Other<strong>MVR 740</strong></div></div>
-              </article>
-
-              <article className="panel goal-panel">
-                <div className="panel-heading"><div><div className="section-kicker">KEEP THE BIG PICTURE</div><h2>In motion</h2></div><button className="text-link" onClick={() => setActive("Goals")}>All goals <ArrowUpRight size={14}/></button></div>
-                <div className="goal-card"><div className="goal-symbol"><Lightbulb size={17}/></div><div className="goal-info"><strong>Build something meaningful</strong><span>Personal project <b>·</b> Due in 24 days</span></div><strong className="goal-percent">68%</strong></div><div className="goal-progress"><div/></div><div className="goal-foot"><span>4 of 6 milestones complete</span><span>Next: Share a first version</span></div>
-              </article>
-              <article className="panel insight-panel">
-                <div className="panel-heading"><div><div className="section-kicker">A LITTLE AHEAD</div><h2>Coming into view</h2></div><span className="insight-mark">✳</span></div>
-                <div className="insight-item"><span className="insight-icon"><CalendarDays size={15}/></span><div><strong>Tomorrow, gently</strong><p>Pick one priority before the day gets busy.</p></div></div>
-                <div className="insight-item"><span className="insight-icon"><Wallet size={15}/></span><div><strong>Money check-in</strong><p>You're just over halfway through your sample budget.</p></div></div>
-                <div className="insight-item"><span className="insight-icon"><BookOpen size={15}/></span><div><strong>Keep what matters</strong><p>Save a useful thought to your Vault while it's fresh.</p></div></div>
-              </article>
-            </section>
-
-            <section className="bottom-row"><div className="quote-mark">“</div><div><p>You don't have to do everything today. Just the next right thing.</p><span>A GENTLER WAY TO GET THINGS DONE</span></div><div className="bottom-spark">✳</div></section>
-          </> : <section className="section-placeholder"><div className="placeholder-icon"><LayoutGrid size={24}/></div><div className="eyebrow">YOUR WORKSPACE</div><h1>{active}<em>.</em></h1><p>This space is part of the DAYMARK foundation. The next build will bring this module to life with connected data and real workflows.</p><button className="primary-button" onClick={() => { setQuickType(active === "Money" ? "Expense" : active === "Vault" ? "Note" : "Task"); setQuickOpen(true); }}><Plus size={16}/> Quick capture</button><button className="back-link" onClick={() => setActive("Today")}><ChevronLeft size={15}/> Back to Today</button></section>}
-        </div>
-      </main>
-
-      <button className="floating-capture" onClick={() => { setQuickType("Task"); setQuickOpen(true); }}><Plus size={19}/><span>Quick capture</span><kbd>Q</kbd></button>
-
-      {quickOpen && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setQuickOpen(false); }}><div className="capture-modal"><div className="modal-top"><div><div className="section-kicker">GET IT OUT OF YOUR HEAD</div><h2>Quick capture</h2></div><button className="icon-button" onClick={() => setQuickOpen(false)}><X size={18}/></button></div><div className="capture-types">{["Task","Note","Expense","Idea"].map(type => <button key={type} className={quickType === type ? "active" : ""} onClick={() => setQuickType(type)}>{type}</button>)}</div><textarea autoFocus placeholder={quickType === "Task" ? "What needs doing?" : quickType === "Expense" ? "What did you spend on?" : "Capture a thought..."} value={quickText} onChange={e => setQuickText(e.target.value)} onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") addQuick(); }}/><div className="modal-bottom"><span><Command size={12}/> + Enter to save</span><button className="primary-button" onClick={addQuick} disabled={!quickText.trim()}>Save capture <ArrowUpRight size={15}/></button></div></div></div>}
-      {notice && <div className="toast"><Check size={15}/>{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
-    </div>
-  );
+import { Activity, ArrowRight, ArrowUpRight, Bell, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight, Circle, Clock3, Command, Compass, Flame, LayoutDashboard, Lightbulb, ListTodo, Menu, Moon, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Sun, Target, Wallet, X, Zap, TrendingUp, Bookmark } from "lucide-react";
+type Task = { id:number; title:string; time:string; tag:string; done:boolean; priority?:boolean };
+type Section = "Overview"|"Tasks"|"Money"|"Routines"|"Goals"|"Vault"|"Insights";
+const initialTasks:Task[]=[{id:1,title:"Review this week's priorities",time:"09:00",tag:"Personal",done:true},{id:2,title:"Finish the product roadmap",time:"10:30",tag:"Work",done:false,priority:true},{id:3,title:"Move money into savings",time:"13:00",tag:"Finance",done:false},{id:4,title:"Read for 20 minutes",time:"20:30",tag:"Growth",done:false}];
+const nav:{label:Section;icon:any}[]=[{label:"Overview",icon:LayoutDashboard},{label:"Tasks",icon:ListTodo},{label:"Money",icon:Wallet},{label:"Routines",icon:Flame},{label:"Goals",icon:Target},{label:"Vault",icon:BookOpen},{label:"Insights",icon:Activity}];
+export default function App(){
+ const [active,setActive]=useState<Section>("Overview"),[tasks,setTasks]=useState(initialTasks),[dark,setDark]=useState(true),[quickOpen,setQuickOpen]=useState(false),[quickType,setQuickType]=useState("Task"),[quickText,setQuickText]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[searchOpen,setSearchOpen]=useState(false),[mobileNav,setMobileNav]=useState(false),[timerRunning,setTimerRunning]=useState(false);
+ const completed=tasks.filter(t=>t.done).length,progress=Math.round(completed/Math.max(tasks.length,1)*100);
+ const date=useMemo(()=>new Intl.DateTimeFormat("en",{weekday:"long",month:"long",day:"numeric"}).format(new Date()),[]);
+ const filtered=tasks.filter(t=>t.title.toLowerCase().includes(search.toLowerCase()));
+ const toggle=(id:number)=>setTasks(p=>p.map(t=>t.id===id?{...t,done:!t.done}:t));
+ const capture=(type="Task")=>{setQuickType(type);setQuickOpen(true)};
+ const save=()=>{if(!quickText.trim())return;if(quickType==="Task")setTasks(p=>[...p,{id:Date.now(),title:quickText.trim(),time:"Anytime",tag:"Personal",done:false}]);setNotice(quickType==="Task"?"Task added.":quickType+" captured. Connect an account to save it permanently.");setQuickText("");setQuickOpen(false);window.setTimeout(()=>setNotice(""),3200)};
+ return <div className={dark?"app dark":"app light"}>
+ <aside className={"sidebar "+(mobileNav?"mobile-open":"")}>
+  <div className="brand"><div className="brand-symbol"><i/></div><span className="brand-name">daymark<span>.</span></span><button className="mobile-close" onClick={()=>setMobileNav(false)}><X size={17}/></button></div>
+  <button className="space-switch"><b className="space-avatar">A</b><span><strong>Alex's space</strong><small>Personal workspace</small></span><ChevronDown size={15}/></button>
+  <div className="nav-section"><span className="nav-caption">WORKSPACE</span>{nav.slice(0,6).map(({label,icon:Icon})=><button key={label} className={"nav-item "+(active===label?"active":"")} onClick={()=>{setActive(label);setMobileNav(false)}}><Icon size={17}/><span>{label}</span>{label==="Tasks"&&<small>{tasks.filter(t=>!t.done).length}</small>}</button>)}</div>
+  <div className="nav-section explore-nav"><span className="nav-caption">PERSONAL GROWTH</span>{nav.slice(6).map(({label,icon:Icon})=><button key={label} className={"nav-item "+(active===label?"active":"")} onClick={()=>{setActive(label);setMobileNav(false)}}><Icon size={17}/><span>{label}</span></button>)}</div>
+  <div className="sidebar-bottom"><div className="sidebar-promo"><div className="promo-top"><Sparkles size={14}/> DAYMARK PLUS</div><strong>Make space for more.</strong><p>See the bigger picture as your life takes shape.</p><button onClick={()=>setNotice("Daymark Plus details are coming soon.")}>Explore Plus <ArrowUpRight size={13}/></button></div><button className="nav-item" onClick={()=>setNotice("Settings will be available when accounts are connected.")}><Settings2 size={17}/><span>Settings</span></button><div className="profile-row"><b className="profile-avatar">A</b><span><strong>Alex Morgan</strong><small>Free workspace</small></span><MoreHorizontal size={17}/></div></div>
+ </aside>
+ <main className="main-shell"><header className="topbar"><div className="topbar-left"><button className="mobile-menu" onClick={()=>setMobileNav(!mobileNav)}><Menu size={18}/></button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={13}/><strong>{active}</strong></div></div><div className="topbar-actions"><div className={"command-search "+(searchOpen?"search-active":"")}><Search size={15}/><input placeholder="Search anything..." value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>setSearch(e.target.value)}/><kbd>⌘ K</kbd>{searchOpen&&<button onClick={()=>{setSearch("");setSearchOpen(false)}}><X size={13}/></button>}</div><button className="top-icon" onClick={()=>setNotice("You're all caught up.")}><Bell size={16}/><i/></button><button className="top-icon" onClick={()=>setDark(!dark)}>{dark?<Sun size={16}/>:<Moon size={16}/>}</button><b className="top-profile">A</b></div></header>
+ <div className="page-content">{active==="Overview"?<>
+  <section className="page-heading"><div><div className="overline"><i/> YOUR PERSONAL OVERVIEW <b>·</b> {date.toUpperCase()}</div><h1>Good morning, Alex<span>.</span></h1><p>Here's your life, in perspective. Make today count for what matters.</p></div><button className="date-control"><CalendarDays size={15}/>{date}<ChevronDown size={13}/></button></section>
+  <section className="hero-strip"><div className="hero-icon"><Compass size={20}/></div><div className="hero-message"><span>YOUR DAILY NORTH STAR</span><strong>Progress over perfection.</strong><p>One thoughtful step is still a step forward.</p></div><div className="hero-right"><span>YOUR DAY IS</span><strong>{progress}% <small>underway</small></strong><div className="hero-progress"><i style={{width:progress+"%"}}/></div></div><b className="hero-decoration">✳</b></section>
+  <section className="metric-grid">
+   <article className="metric-card"><div className="metric-top">Tasks completed <b className="metric-icon mint"><CheckCircle2 size={15}/></b></div><div className="metric-number">{completed}<small>/{tasks.length}</small></div><div className="metric-bottom"><div className="mini-progress"><i style={{width:progress+"%"}}/></div><span>{progress}% done</span></div></article>
+   <article className="metric-card"><div className="metric-top">Active routines <b className="metric-icon orange"><Flame size={15}/></b></div><div className="metric-number">3<small>/5</small></div><div className="metric-bottom"><b className="positive"><ArrowUpRight size={12}/> 2 days</b><span>current streak</span></div></article>
+   <article className="metric-card"><div className="metric-top">Monthly spending <b className="metric-icon blue"><Wallet size={15}/></b></div><div className="metric-number money-number"><small>MVR</small> 2,840</div><div className="metric-bottom"><span>56.8% of budget</span><span className="muted-end">MVR 5,000</span></div></article>
+   <article className="metric-card"><div className="metric-top">Goal momentum <b className="metric-icon purple"><Target size={15}/></b></div><div className="metric-number">68<small>%</small></div><div className="metric-bottom"><b className="positive"><ArrowUpRight size={12}/> 8%</b><span>this month</span></div></article>
+  </section>
+  <section className="overview-grid">
+   <article className="surface trends-card"><div className="surface-heading"><div><span className="surface-label">THE BIG PICTURE</span><h2>Productivity trends</h2></div><button className="period-select" onClick={()=>setNotice("Showing your last 7 days.")}>Last 7 days <ChevronDown size={12}/></button></div><div className="trend-summary"><div><strong>18<small>h</small></strong><span>logged this week</span></div><b className="trend-change"><TrendingUp size={13}/> 12% vs last week</b></div><div className="bar-chart"><div className="chart-guides"><i/><i/><i/><i/></div>{[32,61,46,83,58,72,37].map((h,i)=><div className="bar-slot" key={i}><div className={"trend-bar bar-"+i} style={{height:h+"%"}}/><span>{["M","T","W","T","F","S","S"][i]}</span></div>)}</div><div className="chart-foot"><span><i/> Focus time</span><span>Sample activity preview</span></div></article>
+   <article className="surface focus-card"><div className="surface-heading"><div><span className="surface-label">MAKE ROOM FOR WHAT MATTERS</span><h2>Focus session</h2></div><b className="focus-chip"><Zap size={11}/> DEEP WORK</b></div><div className="timer-face"><div className="timer-ring"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="78"/><circle className={timerRunning?"timer-active":""} cx="90" cy="90" r="78"/></svg><div><strong>{timerRunning?"24:59":"25:00"}</strong><span>{timerRunning?"SESSION RUNNING":"READY WHEN YOU ARE"}</span></div></div></div><div className="timer-controls"><button onClick={()=>{setTimerRunning(!timerRunning);setNotice(timerRunning?"Focus session paused.":"Focus session started. Stay with one thing.")}}>{timerRunning?"Pause session":"Start focusing"} <ArrowRight size={13}/></button><button className="timer-more" onClick={()=>setNotice("Focus timer settings coming soon.")}><SlidersHorizontal size={15}/></button></div></article>
+   <article className="surface priorities-card"><div className="surface-heading"><div><span className="surface-label">THE NEXT RIGHT THINGS</span><h2>Today's priorities</h2></div><button className="round-more" onClick={()=>setActive("Tasks")}><ArrowUpRight size={15}/></button></div><div className="priority-list">{filtered.slice(0,5).map(task=><div className={"priority-row "+(task.done?"task-finished":"")} key={task.id}><button className={"check-control "+(task.done?"checked":"")} onClick={()=>toggle(task.id)} aria-label={task.done?"Mark incomplete":"Complete task"}>{task.done&&<Check size={12}/>}</button><div className="priority-copy"><strong>{task.title}</strong><span>{task.tag}</span></div><time>{task.time}</time>{task.priority&&<i className="priority-flag"/>}</div>)}</div><button className="add-inline" onClick={()=>capture("Task")}><Plus size={14}/> Add a task <span>⌘ + Enter</span></button></article>
+   <article className="surface reminders-card"><div className="surface-heading"><div><span className="surface-label">DON'T LET IT SLIP</span><h2>Coming up</h2></div><button className="round-more" onClick={()=>setActive("Tasks")}><ArrowUpRight size={15}/></button></div><div className="reminder"><b className="reminder-date"><strong>24</strong><small>JUN</small></b><div className="reminder-copy"><strong>Review monthly budget</strong><span><Clock3 size={11}/> Tomorrow · 10:00 AM</span></div><i/></div><div className="reminder"><b className="reminder-date muted-date"><strong>26</strong><small>JUN</small></b><div className="reminder-copy"><strong>Project first draft</strong><span><Clock3 size={11}/> Friday · 2:30 PM</span></div><i className="amber-dot"/></div><button className="add-inline" onClick={()=>capture("Task")}><Plus size={14}/> Add reminder</button></article>
+   <article className="surface routine-card"><div className="surface-heading"><div><span className="surface-label">CONSISTENCY, NOT INTENSITY</span><h2>Routine check-in</h2></div><button className="round-more" onClick={()=>setActive("Routines")}><ArrowUpRight size={15}/></button></div><div className="routine-overview"><div className="routine-donut"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle className="donut-fill" cx="50" cy="50" r="42"/></svg><div><strong>3</strong><span>of 5</span></div></div><div><strong className="routine-encourage">You're building a rhythm.</strong><p>Three small promises<br/>kept today.</p></div></div><div className="routine-mini-list"><span><CheckCircle2 size={13}/> Morning pages</span><span><CheckCircle2 size={13}/> Move your body</span><span><Circle size={13}/> Read something</span></div></article>
+   <article className="surface money-card"><div className="surface-heading"><div><span className="surface-label">MONEY, WITHOUT THE NOISE</span><h2>Spending snapshot</h2></div><button className="round-more" onClick={()=>setActive("Money")}><ArrowUpRight size={15}/></button></div><div className="spend-top"><div><span>Spent this month</span><strong>MVR 2,840<small>.00</small></strong></div><b>On track</b></div><div className="spend-track"><i/></div><div className="spend-labels"><span>56.8% used</span><span>MVR 5,000 budget</span></div><div className="spend-categories"><span><i className="cat-one"/> Food & dining <b>MVR 1,120</b></span><span><i className="cat-two"/> Living <b>MVR 980</b></span><span><i className="cat-three"/> Other <b>MVR 740</b></span></div></article>
+   <article className="surface goal-card-panel"><div className="surface-heading"><div><span className="surface-label">A REASON TO KEEP GOING</span><h2>One step closer</h2></div><button className="round-more" onClick={()=>setActive("Goals")}><ArrowUpRight size={15}/></button></div><div className="goal-feature"><b><Lightbulb size={21}/></b><div><strong>Build something meaningful</strong><span>Personal project · 24 days left</span></div></div><div className="goal-progress-row"><div><i/></div><strong>68%</strong></div><div className="goal-caption"><span>4 of 6 milestones complete</span><span>Next: Share a first version</span></div></article>
+   <article className="insight-card"><div className="insight-head"><span><Sparkles size={14}/> A LITTLE PERSPECTIVE</span><button onClick={()=>setActive("Insights")}><ArrowUpRight size={15}/></button></div><h2>You're closer than you think.</h2><p>You've kept showing up this week. Protect a little time for the work that moves your bigger goals forward.</p><div className="insight-bottom"><span><Lightbulb size={13}/> YOUR WEEKLY NUDGE</span><button onClick={()=>setNotice("Insight saved to your Vault.")}>Save insight <Bookmark size={12}/></button></div><i className="insight-orb orb-one"/><i className="insight-orb orb-two"/></article>
+  </section><footer className="page-footer"><span>DAYMARK <i/> YOUR LIFE, IN PERSPECTIVE.</span><span>Small steps. Clear direction.</span></footer>
+ </>:<section className="module-view"><div className="module-intro"><span className="overline"><i/> YOUR WORKSPACE / {active.toUpperCase()}</span><h1>{active}<span>.</span></h1><p>A calmer place to bring this part of life into focus.</p><button className="primary-action" onClick={()=>capture(active==="Money"?"Expense":active==="Vault"?"Note":"Task")}><Plus size={15}/> Quick capture</button></div><div className="module-preview"><b><Sparkles size={20}/></b><h2>Your {active.toLowerCase()} space is taking shape.</h2><p>This module is part of the DAYMARK foundation. Its full workflows and connected data will arrive in a future build. Your overview and quick task capture are ready to explore.</p><button onClick={()=>setActive("Overview")}>Back to overview <ArrowRight size={14}/></button></div></section>}</div></main>
+ <button className="floating-add" onClick={()=>capture("Task")}><Plus size={17}/><span>Quick capture</span><kbd>Q</kbd></button>
+ {quickOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setQuickOpen(false)}}><div className="capture-modal"><div className="modal-heading"><div><span className="surface-label">A THOUGHT WORTH KEEPING</span><h2>Quick capture</h2></div><button className="top-icon" onClick={()=>setQuickOpen(false)}><X size={16}/></button></div><div className="capture-tabs">{["Task","Note","Expense","Idea"].map(type=><button key={type} className={quickType===type?"chosen":""} onClick={()=>setQuickType(type)}>{type}</button>)}</div><textarea autoFocus placeholder={quickType==="Task"?"What needs doing?":quickType==="Expense"?"What did you spend on?":"Capture a thought..."} value={quickText} onChange={e=>setQuickText(e.target.value)} onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")save()}}/><div className="modal-actions"><span><Command size={11}/> + Enter to save</span><button className="primary-action" disabled={!quickText.trim()} onClick={save}>Save capture <ArrowUpRight size={13}/></button></div></div></div>}
+ {mobileNav&&<button className="mobile-scrim" onClick={()=>setMobileNav(false)}/>}{notice&&<div className="toast"><CheckCircle2 size={14}/>{notice}<button onClick={()=>setNotice("")}><X size={13}/></button></div>}
+ </div>;
 }
-export default App;
