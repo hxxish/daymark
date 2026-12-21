@@ -4,3 +4,24 @@ button{font:inherit;cursor:pointer;color:inherit}.sidebar{width:252px;position:f
 @media(max-width:1100px){.content{padding:35px 28px 60px}.topbar{padding:0 28px}.sidebar{width:220px}.main{margin-left:220px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.sidebar{width:66px;padding:20px 8px}.brand{padding:0 10px 28px}.brand-name,.workspace-copy,.workspace>svg,.nav-label,.nav-item span,.nav-item small,.upgrade-card,.profile-copy,.profile-row>svg{display:none}.workspace{justify-content:center;padding:9px 0;border:0;margin-bottom:22px}.nav-item{justify-content:center;padding:12px 0}.profile-row{justify-content:center;padding:13px 0 0}.main{margin-left:66px}.topbar{height:59px;padding:0 17px}.content{padding:29px 17px 80px}.welcome-row{align-items:flex-start;gap:15px;flex-direction:column}.welcome-row h1{font-size:32px}.date-button{align-self:flex-start}.focus-banner{padding:16px;align-items:flex-start}.focus-orb{width:36px;height:36px;flex:0 0 36px;margin-right:11px}.focus-copy strong{font-size:12px}.focus-copy p{max-width:210px;line-height:1.5}.focus-action{position:absolute;right:13px;bottom:12px;font-size:0;padding:7px}.focus-action svg{width:15px}.stats-grid{gap:9px}.stat-card{padding:13px;min-height:108px}.stat-value{font-size:23px}.dashboard-grid{grid-template-columns:1fr;gap:11px}.panel{padding:16px}.bottom-row{padding:18px 2px}.floating-capture{right:15px;bottom:15px;padding:12px 14px}.floating-capture kbd{display:none}.search-button span,.search-button kbd{display:none}.search-button{width:35px}.section-placeholder{min-height:60vh;padding:15px}.section-placeholder h1{font-size:35px}}
 @media(max-width:390px){.content{padding-left:12px;padding-right:12px}.stats-grid{grid-template-columns:1fr 1fr}.stat-card{padding:11px}.stat-head{font-size:9px}.stat-value{font-size:21px}.focus-decoration{display:none}.goal-foot{flex-direction:column}.crumb{font-size:10px}.top-actions{gap:6px}}
+
+/* DAYMARK dashboard refinement */
+.topbar{padding-left:clamp(22px,3.2vw,48px);padding-right:clamp(22px,3.2vw,48px)}
+.content{max-width:1500px}
+.dashboard-grid{grid-template-columns:minmax(280px,1.15fr) minmax(250px,1fr) minmax(225px,.82fr);grid-template-areas:"tasks activity routine" "tasks money goal" "tasks insights goal";align-items:stretch;gap:14px}
+.tasks-panel{grid-area:tasks}.activity-panel{grid-area:activity}.routine-panel{grid-area:routine}.money-panel{grid-area:money}.goal-panel{grid-area:goal}.insight-panel{grid-area:insights}
+.activity-period{font-size:8px;letter-spacing:1px;color:var(--faint);border:1px solid var(--line);padding:6px 8px;border-radius:6px}
+.activity-summary{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 9px}
+.activity-summary strong{font:700 13px Manrope}.activity-summary span{font-size:9px;color:var(--muted)}.activity-summary b{color:var(--accent)}
+.activity-chart{height:120px;display:flex;gap:10px;position:relative}
+.chart-y-labels{display:flex;flex-direction:column;justify-content:space-between;color:var(--faint);font-size:8px;padding:3px 0 1px}
+.activity-chart svg{width:100%;height:100%;overflow:visible;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--line) 32px)}
+.chart-area{fill:url(#activityFill)}.chart-line{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke}.chart-point{fill:var(--accent);stroke:var(--panel);stroke-width:3}
+.chart-days{display:flex;justify-content:space-between;padding:8px 0 0 22px;color:var(--faint);font-size:7px;letter-spacing:.7px}
+.chart-footnote{font-size:8px;color:var(--faint);margin:10px 0 0}
+.insight-mark{color:var(--accent);font-size:19px}.insight-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.insight-icon{width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.insight-item strong{display:block;font-size:9px;font-weight:700;margin:1px 0 4px}.insight-item p{font-size:8px;line-height:1.5;color:var(--muted);margin:0}
+.tasks-panel .task-row{padding:13px 0}.tasks-panel .task-main strong{font-size:11px}
+@media(max-width:1120px){.dashboard-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"tasks activity" "tasks routine" "money goal" "insights goal"}}
+@media(max-width:760px){.dashboard-grid{grid-template-columns:1fr;grid-template-areas:"activity" "tasks" "routine" "money" "goal" "insights"}.activity-chart{height:112px}.activity-panel{min-height:220px}}
