@@ -88,6 +88,21 @@ function App() {
             </section>
 
             <section className="dashboard-grid">
+              <article className="panel activity-panel">
+                <div className="panel-heading"><div><div className="section-kicker">YOUR WEEK, IN VIEW</div><h2>Activity rhythm</h2></div><span className="activity-period">LAST 7 DAYS</span></div>
+                <div className="activity-summary"><strong>Steady progress</strong><span><b>+12%</b> from last week</span></div>
+                <div className="activity-chart">
+                  <div className="chart-y-labels"><span>12</span><span>8</span><span>4</span><span>0</span></div>
+                  <svg viewBox="0 0 520 132" preserveAspectRatio="none" role="img" aria-label="Illustrative weekly activity trend">
+                    <defs><linearGradient id="activityFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#a9c995" stopOpacity=".25"/><stop offset="100%" stopColor="#a9c995" stopOpacity="0"/></linearGradient></defs>
+                    <path className="chart-area" d="M0 101 C25 95 40 80 74 84 S120 102 148 72 S194 62 222 75 S266 40 296 48 S340 66 370 39 S420 45 444 25 S492 34 520 10 L520 132 L0 132 Z"/>
+                    <path className="chart-line" d="M0 101 C25 95 40 80 74 84 S120 102 148 72 S194 62 222 75 S266 40 296 48 S340 66 370 39 S420 45 444 25 S492 34 520 10"/>
+                    <circle className="chart-point" cx="444" cy="25" r="4"/>
+                  </svg>
+                </div>
+                <div className="chart-days"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+                <p className="chart-footnote">A gentle pattern, not a perfect streak. Sample activity preview.</p>
+              </article>
               <article className="panel tasks-panel">
                 <div className="panel-heading"><div><div className="section-kicker">STAY ON TRACK</div><h2>Today's priorities</h2></div><button className="text-link" onClick={() => setActive("Tasks")}>View all <ArrowUpRight size={14}/></button></div>
                 <div className="task-list">{tasks.slice(0, showAll ? undefined : 4).map(task => <div className={`task-row ${task.done ? "is-done" : ""}`} key={task.id}><button className={`task-check ${task.done ? "checked" : ""}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? "Mark incomplete" : "Complete task"}>{task.done && <Check size={13}/>}</button><div className="task-main"><strong>{task.title}</strong><span>{task.tag}</span></div><div className="task-time">{task.time}</div>{task.priority && <span className="priority-dot" title="Priority"/>}<button className="task-more" onClick={() => setNotice("Task options will be available soon.")}><MoreHorizontal size={17}/></button></div>)}</div>
@@ -109,6 +124,12 @@ function App() {
               <article className="panel goal-panel">
                 <div className="panel-heading"><div><div className="section-kicker">KEEP THE BIG PICTURE</div><h2>In motion</h2></div><button className="text-link" onClick={() => setActive("Goals")}>All goals <ArrowUpRight size={14}/></button></div>
                 <div className="goal-card"><div className="goal-symbol"><Lightbulb size={17}/></div><div className="goal-info"><strong>Build something meaningful</strong><span>Personal project <b>·</b> Due in 24 days</span></div><strong className="goal-percent">68%</strong></div><div className="goal-progress"><div/></div><div className="goal-foot"><span>4 of 6 milestones complete</span><span>Next: Share a first version</span></div>
+              </article>
+              <article className="panel insight-panel">
+                <div className="panel-heading"><div><div className="section-kicker">A LITTLE AHEAD</div><h2>Coming into view</h2></div><span className="insight-mark">✳</span></div>
+                <div className="insight-item"><span className="insight-icon"><CalendarDays size={15}/></span><div><strong>Tomorrow, gently</strong><p>Pick one priority before the day gets busy.</p></div></div>
+                <div className="insight-item"><span className="insight-icon"><Wallet size={15}/></span><div><strong>Money check-in</strong><p>You're just over halfway through your sample budget.</p></div></div>
+                <div className="insight-item"><span className="insight-icon"><BookOpen size={15}/></span><div><strong>Keep what matters</strong><p>Save a useful thought to your Vault while it's fresh.</p></div></div>
               </article>
             </section>
 
